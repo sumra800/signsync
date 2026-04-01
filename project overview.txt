@@ -1,0 +1,32 @@
+🎯 High-Level Summary
+This project is a real-time, desktop-based application that translates American Sign Language (ASL) words using a webcam. It uses computer vision to track hand movements and a deep learning model to interpret the sequence of gestures over time, predicting basic ASL words like "hello", "thanks", "yes", and "no".
+
+🛠️ Core Technologies Used
+OpenCV (cv2): Handles webcam video capture and drawing the bounding boxes/text on the screen.
+MediaPipe: A powerful library by Google used specifically here to detect and track hand landmarks (keypoints) in real time.
+TensorFlow / Keras: Used to build and train a Long Short-Term Memory (LSTM) neural network. LSTMs are excellent for time-series and sequential data, making them perfect for understanding gestures that happen over a sequence of frames.
+🔄 The System Pipeline
+The project is cleanly divided into a 4-step pipeline, each handled by a dedicated Python script:
+
+1. Data Collection (record.py)
+This script captures the raw training data. It uses the webcam to record frames of you performing different sign language gestures and saves these raw images to your local directory.
+
+2. Data Processing (process.py)
+Instead of feeding raw images into the neural network (which would be slow and computationally heavy), this script processes the saved images using MediaPipe. For each frame, it extracts 21 hand landmarks (each having an X, Y, and Z coordinate, totaling 63 data points per frame). It transforms the raw images into structured numerical sequences (asl_sequences.npy and asl_labels.npy).
+
+3. Model Training (train.py)
+This script builds and trains the deep learning model.
+
+It takes sequences of exactly 30 frames, where each frame consists of those 63 keypoints.
+The model architecture relies on two LSTM layers combined with Dropout layers (to prevent overfitting) and ends with Dense layers to classify the gesture into a specific word.
+Once trained, it saves the compiled model as asl_model.h5.
+4. Real-Time Prediction (predict.py)
+This is the live application script. When you run it:
+
+It opens your webcam.
+For every frame, MediaPipe extracts the 63 hand keypoint coordinates in real time.
+It maintains a rolling window of the last 30 frames.
+Once it has 30 frames, it feeds that sequence into your trained asl_model.h5.
+If the model's confidence exceeds a set threshold (50%), it displays the translated word directly on the live video feed.
+💡 Key Takeaway
+The project smartly transforms a complex video-classification problem into a simpler sequential numeric problem. By relying on MediaPipe for feature extraction, the actual AI model (the LSTM) only has to learn patterns in moving coordinate points rather than processing thousands of pixels, allowing the application to run smoothly and precisely in real time on a standard computer.
